@@ -44,8 +44,9 @@ export const loadSession = () =>
 const signInWithGitHub = () =>
   withClient(
     Effect.flatMap(
-      HttpClient.post(`${base()}/api/auth/sign-in/social?provider=github`, {
+      HttpClient.post(`${base()}/api/auth/sign-in/social`, {
         headers,
+        body: HttpBody.jsonUnsafe({ provider: "github" }),
       }),
       decode(Schema.Struct({ url: Schema.String })),
     ),
