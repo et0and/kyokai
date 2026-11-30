@@ -82,6 +82,15 @@ importers:
       '@cloudflare/workers-types':
         specifier: 5.20261129.1
         version: 5.20261129.1
+      '@effect/language-service':
+        specifier: 0.87.5
+        version: 0.87.5
+      '@effect/tsgo':
+        specifier: 0.74.1
+        version: 0.74.1
+      '@oxlint/plugins':
+        specifier: 1.95.0
+        version: 1.95.0
       '@playwright/test':
         specifier: catalog:test
         version: 1.65.1
@@ -116,9 +125,15 @@ importers:
         specifier: catalog:core
         version: 4.1.7
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: 5.20261129.1
+        version: 5.20261129.1
       '@effect/vitest':
         specifier: catalog:test
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
       oxlint:
         specifier: catalog:build
         version: 1.95.0
@@ -173,7 +188,7 @@ importers:
     dependencies:
       '@xstate/effect':
         specifier: catalog:core
-        version: 1.0.0-beta.3(effect@4.1.7)(xstate@6.0.0-beta.6)
+        version: 1.0.0-beta.3(@oxlint/plugins@1.95.0)(effect@4.1.7)(xstate@6.0.0-beta.6)
       effect:
         specifier: catalog:core
         version: 4.1.7
@@ -607,10 +622,53 @@ packages:
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
 
+  '@effect/language-service@0.87.5':
+    resolution: {integrity: sha512-np/zJgk71/PyHxtoqyUKLYcpQhoRBI+L6+1Z0ILk35JSQ/lvXzwlwOwddYZLDkeC4bdF2ukKekqKlla/F88R5w==}
+    hasBin: true
+
   '@effect/sql-d1@4.1.7':
     resolution: {integrity: sha512-qv+D3+xktP+7vVlUKnNiX5NQhyu0nPtyHgtl/C0xMPrdWodiOZUCtCa6ciY0bjLSTPF1ZUjJLRaGOXxGH0h4Tw==}
     peerDependencies:
       effect: ^4.1.7
+
+  '@effect/tsgo-darwin-arm64@0.74.1':
+    resolution: {integrity: sha512-t4+bXeD8Fzesm2achI/SX3N5K3bId6SFXpOc3fxdmXBASLu0pPAuZlOK6hsI3bsUvezrf3UmixU7Q718Tllveg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@effect/tsgo-darwin-x64@0.74.1':
+    resolution: {integrity: sha512-+3D6yNaIfJHG/6c61uWZFO7251NUoJ0bDWr/sC3r0bxJMF1UvejRKszpyaFtHx7cMUCzMiD9sYOR9ZZYxm6NOg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@effect/tsgo-linux-arm64@0.74.1':
+    resolution: {integrity: sha512-OVoAOPJM9owq6Jiq73iS5FqDN+iZDoslSvwJVeRq5r3YY+l6KyCstcQUCB+UD0lSJNp70KG1Homp//Q0k0slig==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@effect/tsgo-linux-arm@0.74.1':
+    resolution: {integrity: sha512-zBsN6/14tqRngM1VTouEmbf7GzoOCZfyWKxl43MoZ7wvXHPWhgg9aShWUSAHRBtATrCGun7CYoRCjCHs1tBPgA==}
+    cpu: [arm]
+    os: [linux]
+
+  '@effect/tsgo-linux-x64@0.74.1':
+    resolution: {integrity: sha512-XeFR22rFGNkHX7IEJOqML99J/MvwLzcxrpPtkU049LjAdeuCzf9ELBm6hxXPoT711YQ3p4rGP1blv0gOUfBCog==}
+    cpu: [x64]
+    os: [linux]
+
+  '@effect/tsgo-win32-arm64@0.74.1':
+    resolution: {integrity: sha512-et6/D25yBf+emYWRRxZeIqYtSAhMr1Z924UqbbQmLXhIGl5fW0kAviMrjs6y8vnp2D4mxAQv/jNSzBK2ISNFdw==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@effect/tsgo-win32-x64@0.74.1':
+    resolution: {integrity: sha512-QK/FVrXElIXQlVyQFxFPFly2bobOZEfUILhoesyQf5xc4eHlxszD6JdskSjA1pLZYsFmcE+EH5uND//+J0Yn8g==}
+    cpu: [x64]
+    os: [win32]
+
+  '@effect/tsgo@0.74.1':
+    resolution: {integrity: sha512-SGfx5zK3mMRDxe5Meli8saW07eQPJTwPhUgFsZ+8uNqWLuHoCHK7Xc2Mv0VWc2X0Z/0YDgwdvwx6bgAsxqxPtw==}
+    hasBin: true
 
   '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@6679263b0b1ee6560c71656d39a2ae559b06a27c':
     resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@6679263b0b1ee6560c71656d39a2ae559b06a27c}
@@ -1062,6 +1120,10 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@oxlint/plugins@1.95.0':
+    resolution: {integrity: sha512-wb81nObfxWVASxtMQknyL4A387XDVuSIgpL1/wlhWzGpWLAGMzEvI+xWXJ242Bk8qqAmgDwG6ejetKnLISTGGw==}
+    engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@playwright/test@1.65.1':
     resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
@@ -2340,10 +2402,43 @@ snapshots:
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
+  '@effect/language-service@0.87.5': {}
+
   '@effect/sql-d1@4.1.7(effect@4.1.7)':
     dependencies:
       '@cloudflare/workers-types': 5.20261129.1
       effect: 4.1.7
+
+  '@effect/tsgo-darwin-arm64@0.74.1':
+    optional: true
+
+  '@effect/tsgo-darwin-x64@0.74.1':
+    optional: true
+
+  '@effect/tsgo-linux-arm64@0.74.1':
+    optional: true
+
+  '@effect/tsgo-linux-arm@0.74.1':
+    optional: true
+
+  '@effect/tsgo-linux-x64@0.74.1':
+    optional: true
+
+  '@effect/tsgo-win32-arm64@0.74.1':
+    optional: true
+
+  '@effect/tsgo-win32-x64@0.74.1':
+    optional: true
+
+  '@effect/tsgo@0.74.1':
+    optionalDependencies:
+      '@effect/tsgo-darwin-arm64': 0.74.1
+      '@effect/tsgo-darwin-x64': 0.74.1
+      '@effect/tsgo-linux-arm': 0.74.1
+      '@effect/tsgo-linux-arm64': 0.74.1
+      '@effect/tsgo-linux-x64': 0.74.1
+      '@effect/tsgo-win32-arm64': 0.74.1
+      '@effect/tsgo-win32-x64': 0.74.1
 
   '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@6679263b0b1ee6560c71656d39a2ae559b06a27c(effect@4.1.7)':
     dependencies:
@@ -2606,6 +2701,8 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.95.0':
     optional: true
 
+  '@oxlint/plugins@1.95.0': {}
+
   '@playwright/test@1.65.1':
     dependencies:
       playwright: 1.65.1
@@ -2790,10 +2887,12 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@xstate/effect@1.0.0-beta.3(effect@4.1.7)(xstate@6.0.0-beta.6)':
+  '@xstate/effect@1.0.0-beta.3(@oxlint/plugins@1.95.0)(effect@4.1.7)(xstate@6.0.0-beta.6)':
     dependencies:
       effect: 4.1.7
       xstate: 6.0.0-beta.6
+    optionalDependencies:
+      '@oxlint/plugins': 1.95.0
 
   acorn@8.19.0: {}
 

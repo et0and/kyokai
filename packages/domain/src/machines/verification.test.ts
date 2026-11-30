@@ -5,7 +5,8 @@ import { AuthEvent, authSession } from "./auth-session.ts";
 import { boardDrag, DragEvent } from "./board-drag.ts";
 import { issueLifecycle, IssueEvent } from "./issue-lifecycle.ts";
 import { ProjectEvent, projectLifecycle } from "./project-lifecycle.ts";
-import { recordRun, type Observation } from "./trace.ts";
+import type { Observation } from "everystate";
+import { recordRun } from "./trace.ts";
 
 const specRoot = new URL("../../specs/", import.meta.url);
 
@@ -19,7 +20,11 @@ const readSpec = (name: string) => ({
 
 const describeIssue = (snapshot: {
   readonly value: unknown;
-  readonly context: Record<string, unknown>;
+  readonly context: {
+    everStarted?: boolean | undefined;
+    everAttempted?: boolean | undefined;
+    everGrabbed?: boolean | undefined;
+  };
 }) => ({
   state: String(snapshot.value),
   everStarted: snapshot.context.everStarted === true,
@@ -27,7 +32,11 @@ const describeIssue = (snapshot: {
 
 const describeProject = (snapshot: {
   readonly value: unknown;
-  readonly context: Record<string, unknown>;
+  readonly context: {
+    everStarted?: boolean | undefined;
+    everAttempted?: boolean | undefined;
+    everGrabbed?: boolean | undefined;
+  };
 }) => ({
   state: String(snapshot.value),
   everStarted: snapshot.context.everStarted === true,
@@ -35,7 +44,11 @@ const describeProject = (snapshot: {
 
 const describeAuth = (snapshot: {
   readonly value: unknown;
-  readonly context: Record<string, unknown>;
+  readonly context: {
+    everStarted?: boolean | undefined;
+    everAttempted?: boolean | undefined;
+    everGrabbed?: boolean | undefined;
+  };
 }) => ({
   state: String(snapshot.value),
   everAttempted: snapshot.context.everAttempted === true,
@@ -43,7 +56,11 @@ const describeAuth = (snapshot: {
 
 const describeDrag = (snapshot: {
   readonly value: unknown;
-  readonly context: Record<string, unknown>;
+  readonly context: {
+    everStarted?: boolean | undefined;
+    everAttempted?: boolean | undefined;
+    everGrabbed?: boolean | undefined;
+  };
 }) => ({
   state: String(snapshot.value),
   everGrabbed: snapshot.context.everGrabbed === true,
@@ -54,16 +71,12 @@ const assertModel = (name: string) => {
   expect(result.status, JSON.stringify(result.trace ?? [])).toBe("ok");
 };
 
-const assertConformance = (
-  name: string,
-  observations: ReadonlyArray<Observation>,
-) => {
+const assertConformance = (name: string, observations: ReadonlyArray<Observation>) => {
   const spec = readSpec(name);
   const result = conform({ ...spec, trace: observations as Observation[] });
-  expect(
-    result.status,
-    JSON.stringify({ message: result.message, failed: result.failed }),
-  ).toBe("conforms");
+  expect(result.status, JSON.stringify({ message: result.message, failed: result.failed })).toBe(
+    "conforms",
+  );
 };
 
 describe("everystate model checking", () => {

@@ -1,17 +1,20 @@
 {
-  "name": "lattice",
+  "name": "kyokai",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.3.0",
   "scripts": {
     "dev": "turbo run dev",
+    "dev:api": "pnpm --filter @kyokai/api dev",
+    "dev:web": "pnpm --filter @kyokai/web dev",
+    "deploy": "alchemy deploy",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "verify:machines": "turbo run verify:machines",
     "test:e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm verify:machines",
+    "effect:check": "effect-tsgo tsc -p packages/domain/tsconfig.json --noEmit && effect-tsgo tsc -p packages/ui/tsconfig.json --noEmit && effect-tsgo tsc -p apps/api/tsconfig.json --noEmit && effect-tsgo tsc -p apps/web/tsconfig.json --noEmit",
+    "check": "pnpm typecheck && pnpm effect:check && pnpm lint && pnpm test && pnpm verify:machines",
     "format:check": "oxfmt --check .",
     "format": "oxfmt --write ."
   },
@@ -19,6 +22,9 @@
     "@alchemy.run/better-auth": "catalog:core",
     "@alchemy.run/cloudflare": "catalog:core",
     "@cloudflare/workers-types": "5.20261129.1",
+    "@effect/language-service": "0.87.5",
+    "@effect/tsgo": "0.74.1",
+    "@oxlint/plugins": "1.95.0",
     "@playwright/test": "catalog:test",
     "alchemy": "catalog:core",
     "oxfmt": "catalog:build",
@@ -26,5 +32,6 @@
     "turbo": "catalog:build",
     "typescript": "catalog:build",
     "vitest": "catalog:test"
-  }
+  },
+  "packageManager": "pnpm@11.3.0"
 }

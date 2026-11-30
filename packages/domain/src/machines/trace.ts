@@ -1,11 +1,15 @@
 import type { Observation } from "everystate";
 import { createActor, type AnyActorLogic } from "xstate";
 
-export type { Observation } from "everystate";
+interface MachineFacts {
+  readonly everStarted?: boolean | undefined;
+  readonly everAttempted?: boolean | undefined;
+  readonly everGrabbed?: boolean | undefined;
+}
 
 type DescribedSnapshot = {
   readonly value: unknown;
-  readonly context: Record<string, unknown>;
+  readonly context: MachineFacts;
 };
 
 export const recordRun = (
@@ -13,9 +17,7 @@ export const recordRun = (
   events: ReadonlyArray<string>,
   describe: (snapshot: DescribedSnapshot) => Record<string, string | boolean>,
 ): ReadonlyArray<Observation> => {
-  const initial = describe(
-    machine.getInitialSnapshot(undefined, undefined) as DescribedSnapshot,
-  );
+  const initial = describe(machine.getInitialSnapshot(undefined, undefined) as DescribedSnapshot);
   const actor = createActor(machine);
   actor.start();
   const observations: Array<Observation> = [{ state: initial }];
@@ -26,7 +28,7 @@ export const recordRun = (
       action: event,
       state: describe({
         value: snapshot.value,
-        context: snapshot.context as Record<string, unknown>,
+        context: snapshot.context as MachineFacts,
       }),
     });
   }

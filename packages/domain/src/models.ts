@@ -34,13 +34,7 @@ export const ProjectState = Schema.Literals([
 ]);
 export type ProjectState = Schema.Schema.Type<typeof ProjectState>;
 
-export const FieldType = Schema.Literals([
-  "text",
-  "number",
-  "select",
-  "date",
-  "person",
-]);
+export const FieldType = Schema.Literals(["text", "number", "select", "date", "person"]);
 export type FieldType = Schema.Schema.Type<typeof FieldType>;
 
 export const Workspace = Schema.Struct({
@@ -48,7 +42,7 @@ export const Workspace = Schema.Struct({
   slug: Schema.NonEmptyString,
   name: Schema.NonEmptyString,
   ownerId: UserId,
-  createdAt: Schema.Date,
+  createdAt: Schema.DateFromString,
 });
 export type Workspace = Schema.Schema.Type<typeof Workspace>;
 
@@ -57,7 +51,7 @@ export const Member = Schema.Struct({
   workspaceId: WorkspaceId,
   userId: UserId,
   role: MemberRole,
-  joinedAt: Schema.Date,
+  joinedAt: Schema.DateFromString,
 });
 export type Member = Schema.Schema.Type<typeof Member>;
 
@@ -70,9 +64,9 @@ export const Project = Schema.Struct({
   state: ProjectState,
   priority: Priority,
   leadId: Schema.NullOr(UserId),
-  startAt: Schema.NullOr(Schema.Date),
-  targetAt: Schema.NullOr(Schema.Date),
-  createdAt: Schema.Date,
+  startAt: Schema.NullOr(Schema.DateFromString),
+  targetAt: Schema.NullOr(Schema.DateFromString),
+  createdAt: Schema.DateFromString,
 });
 export type Project = Schema.Schema.Type<typeof Project>;
 
@@ -82,7 +76,7 @@ export const IssueState = Schema.Struct({
   name: Schema.NonEmptyString,
   color: Schema.NonEmptyString,
   group: StateGroup,
-  position: Schema.Number,
+  position: Schema.Finite,
 });
 export type IssueState = Schema.Schema.Type<typeof IssueState>;
 
@@ -98,19 +92,19 @@ export const Issue = Schema.Struct({
   id: IssueId,
   workspaceId: WorkspaceId,
   projectId: Schema.NullOr(ProjectId),
-  number: Schema.Number,
+  number: Schema.Finite,
   title: Schema.NonEmptyString,
   description: Schema.String,
   stateId: IssueStateId,
   priority: Priority,
   assigneeId: Schema.NullOr(UserId),
   labelIds: Schema.Array(LabelId),
-  estimate: Schema.NullOr(Schema.Number),
-  dueAt: Schema.NullOr(Schema.Date),
+  estimate: Schema.NullOr(Schema.Finite),
+  dueAt: Schema.NullOr(Schema.DateFromString),
   parentId: Schema.NullOr(IssueId),
   createdBy: UserId,
-  createdAt: Schema.Date,
-  updatedAt: Schema.Date,
+  createdAt: Schema.DateFromString,
+  updatedAt: Schema.DateFromString,
 });
 export type Issue = Schema.Schema.Type<typeof Issue>;
 
@@ -138,7 +132,7 @@ export const FieldDefinition = Schema.Struct({
   name: Schema.NonEmptyString,
   type: FieldType,
   options: Schema.Array(Schema.String),
-  position: Schema.Number,
+  position: Schema.Finite,
 });
 export type FieldDefinition = Schema.Schema.Type<typeof FieldDefinition>;
 
@@ -155,10 +149,10 @@ export const MediaAsset = Schema.Struct({
   workspaceId: WorkspaceId,
   r2Key: Schema.NonEmptyString,
   contentType: Schema.NonEmptyString,
-  byteSize: Schema.Number,
+  byteSize: Schema.Finite,
   filename: Schema.NonEmptyString,
   uploadedBy: UserId,
-  createdAt: Schema.Date,
+  createdAt: Schema.DateFromString,
 });
 export type MediaAsset = Schema.Schema.Type<typeof MediaAsset>;
 

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vitest run --passWithNoTests",
+    "dev": "node --experimental-strip-types src/dev-server.ts",
     "build": "tsc --noEmit -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "oxlint src",
@@ -15,7 +15,9 @@
     "effect": "catalog:core"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261129.1",
     "@effect/vitest": "catalog:test",
+    "@types/node": "26.6.11",
     "oxlint": "catalog:build",
     "typescript": "catalog:build",
     "vitest": "catalog:test"

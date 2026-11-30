@@ -9,8 +9,7 @@ export const ProjectEvent = {
   Reopen: "Reopen",
 } as const;
 
-export type ProjectEventName =
-  (typeof ProjectEvent)[keyof typeof ProjectEvent];
+export type ProjectEventName = (typeof ProjectEvent)[keyof typeof ProjectEvent];
 
 export const projectLifecycle = setupEffect().createMachine({
   id: "projectLifecycle",

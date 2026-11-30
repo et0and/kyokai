@@ -18,9 +18,7 @@ export type IssueStateId = Schema.Schema.Type<typeof IssueStateId>;
 export const LabelId = Schema.brand("LabelId")(Schema.NonEmptyString);
 export type LabelId = Schema.Schema.Type<typeof LabelId>;
 
-export const MediaAssetId = Schema.brand("MediaAssetId")(
-  Schema.NonEmptyString,
-);
+export const MediaAssetId = Schema.brand("MediaAssetId")(Schema.NonEmptyString);
 export type MediaAssetId = Schema.Schema.Type<typeof MediaAssetId>;
 
 export const FieldDefId = Schema.brand("FieldDefId")(Schema.NonEmptyString);
