@@ -345,6 +345,14 @@ export const styles = stylex.create({
     height: "12px",
     width: "12px",
   },
+  sparkline: {
+    height: "48px",
+    margin: "8px 0 16px",
+    padding: "8px 12px",
+    border: "1px solid #eaebec",
+    borderRadius: "8px",
+    backgroundColor: "#ffffff",
+  },
   cardTitleRow: {
     fontSize: "14px",
     fontWeight: 500,

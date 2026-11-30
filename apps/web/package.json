@@ -11,11 +11,24 @@
   },
   "dependencies": {
     "@effect/ui": "catalog:core",
+    "@effect/ui-kit": "catalog:core",
     "@kyokai/domain": "workspace:*",
     "@kyokai/ui": "workspace:*",
     "@stylexjs/stylex": "catalog:core",
+    "@tanstack/charts": "1.1.0",
+    "@types/d3-scale": "4.0.9",
+    "@types/d3-shape": "3.1.8",
     "better-auth": "catalog:core",
-    "effect": "catalog:core"
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "d3-geo": "3.1.1",
+    "d3-scale": "4.0.2",
+    "d3-shape": "3.2.0",
+    "effect": "catalog:core",
+    "motion-dom-effect-ui-charts": "npm:motion-dom@12.43.0",
+    "motion-dom-effect-ui-fluid": "npm:motion-dom@14.8.0",
+    "number-flow": "0.5.12",
+    "tailwind-merge": "3.4.0"
   },
   "devDependencies": {
     "@stylexjs/unplugin": "catalog:core",

@@ -9,7 +9,7 @@ allowBuilds:
 
 catalogs:
   core:
-    effect: "4.1.7"
+    effect: "4.1.6"
     xstate: "6.0.0-beta.6"
     "@xstate/effect": "1.0.0-beta.3"
     elysia: "1.4.32"
@@ -17,7 +17,8 @@ catalogs:
     alchemy: "2.0.0-beta.87"
     "@alchemy.run/cloudflare": "2.0.0-beta.87"
     "@alchemy.run/better-auth": "2.0.0-beta.87"
-    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@6679263b0b1ee6560c71656d39a2ae559b06a27c"
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@22128c656d2aa86ced33a2d28abe1e226de52bad"
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@22128c656d2aa86ced33a2d28abe1e226de52bad"
     "drizzle-orm": "0.45.4"
     "@stylexjs/stylex": "0.19.2"
     "@stylexjs/unplugin": "0.19.2"
@@ -31,7 +32,7 @@ catalogs:
     "drizzle-kit": "0.31.11"
   test:
     vitest: "5.1.2"
-    "@effect/vitest": "4.1.7"
+    "@effect/vitest": "4.1.6"
     "@playwright/test": "1.65.1"
     everystate: "0.4.3"
 

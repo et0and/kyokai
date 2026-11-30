@@ -8,7 +8,7 @@ export default Alchemy.Stack(
   { providers: Cloudflare.providers(), state: Cloudflare.state() },
   Effect.gen(function* () {
     const db = yield* Cloudflare.D1.Database("KyokaiDb", {
-      migrations: "./apps/api/drizzle",
+      migrations: "./apps/api/migrations",
     });
     const media = yield* Cloudflare.R2.Bucket("KyokaiMedia");
 

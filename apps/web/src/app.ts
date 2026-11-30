@@ -4,6 +4,9 @@ import { issueEventForTarget, nextDragState } from "@kyokai/domain";
 import { styles } from "@kyokai/ui";
 import * as stylex from "@stylexjs/stylex";
 import { Schema } from "effect";
+import { Badge } from "./vendor/effect-ui/fluid/badge";
+import { Button } from "./vendor/effect-ui/fluid/button";
+import { Sparkline } from "./vendor/effect-ui/charts/sparkline";
 import {
   IssueCreated,
   IssueTransitioned,
@@ -128,11 +131,24 @@ export const App = AppDef.make({
   },
   view: (h, model) => {
     const applyBranding = () => {
+      const root = document.documentElement.style;
+      root.colorScheme = "light dark";
+      root.setProperty("--accent", "#5C73A9");
+      root.setProperty("--foreground", "#0f0f10");
+      root.setProperty("--background", "#ffffff");
+      root.setProperty("--card", "#ffffff");
+      root.setProperty("--muted-foreground", "#5d6265");
+      root.setProperty("--border", "#d5d7d9");
+      root.setProperty("--active", "#eaebec");
+      root.setProperty("--hover", "#f9f9f9");
+      root.setProperty("--destructive", "#bf2c22");
+      root.setProperty("--focus-ring", "#5C73A9");
+      root.setProperty("--font-sans", "Inter, system-ui, sans-serif");
       if (model.session !== null) {
         const branding = model.session.config.branding;
-        document.documentElement.style.setProperty("--kyokai-primary", branding.primaryColor);
-        document.documentElement.style.setProperty("--kyokai-accent", branding.accentColor);
-        document.documentElement.style.setProperty("--kyokai-font", branding.fontFamily);
+        root.setProperty("--kyokai-primary", branding.primaryColor);
+        root.setProperty("--kyokai-accent", branding.accentColor);
+        root.setProperty("--kyokai-font", branding.fontFamily);
       }
       return h.div;
     };
@@ -143,10 +159,14 @@ export const App = AppDef.make({
     const navigation = () =>
       h.div.class(cls(styles.sidebar)).children(
         h.div.class(cls(styles.sidebarLabel)).children("WORK"),
-        h.button
-          .class(cls(styles.button, styles.buttonPrimary))
-          .on("click", AppMessage.ClickedView({ view: "issues" }))
-          .children("New work item"),
+        Button(h, {
+          children: ["New work item"],
+          variant: "primary",
+          className: cls(styles.button, styles.buttonPrimary),
+          shape: "sharp",
+          buttonSize: "default",
+          onPress: AppMessage.ClickedView({ view: "issues" }),
+        }),
         h.div.class(cls(styles.navItem)).children("Home"),
         h.div.class(cls(styles.navItem)).children("Drafts"),
         h.div.class(cls(styles.navItem)).children("Your work"),
@@ -175,7 +195,13 @@ export const App = AppDef.make({
         h.span
           .class(cls(styles.breadcrumbStrong))
           .children(model.view === "board" ? "Board" : "Work items"),
-        h.span.class(cls(styles.badge)).children(String(model.issues.length)),
+        Badge(h, {
+          color: "blue",
+          shape: "sharp",
+          badgeSize: "sm",
+          className: cls(styles.badge),
+          children: [String(model.issues.length)],
+        }),
         h.div.class(cls(styles.topSpacer)),
         h.button
           .class(cls(styles.button, model.view === "issues" && styles.navItemActive))
@@ -204,10 +230,14 @@ export const App = AppDef.make({
                 .on("input", ({ value }: { value: string }) =>
                   AppMessage.UpdatedDraftTitle({ value }),
                 ),
-              h.button
-                .class(cls(styles.button, styles.buttonPrimary))
-                .on("click", AppMessage.ClickedCreateIssue())
-                .children("Add work item"),
+              Button(h, {
+                children: ["Add work item"],
+                variant: "primary",
+                className: cls(styles.button, styles.buttonPrimary),
+                shape: "sharp",
+                buttonSize: "default",
+                onPress: AppMessage.ClickedCreateIssue(),
+              }),
             ),
             ...model.issues.map((issue) =>
               h.div
@@ -293,11 +323,34 @@ export const App = AppDef.make({
             .on("input", ({ value }: { value: string }) =>
               AppMessage.UpdatedProjectName({ value }),
             ),
-          h.button
-            .class(cls(styles.button, styles.buttonPrimary))
-            .on("click", AppMessage.ClickedCreateProject())
-            .children("Add Project"),
+          Button(h, {
+            children: ["Add Project"],
+            variant: "primary",
+            className: cls(styles.button, styles.buttonPrimary),
+            shape: "sharp",
+            buttonSize: "default",
+            onPress: AppMessage.ClickedCreateProject(),
+          }),
         ),
+        Sparkline(h, {
+          key: "issues-trend",
+          props: {
+            id: "issues-trend",
+            kind: "area",
+            data: model.issues.map((_, index) => ({
+              label: String(index + 1),
+              value: index + 1,
+            })),
+            ariaLabel: "Issues created over time",
+            className: cls(styles.sparkline),
+            color: "var(--kyokai-primary, #006399)",
+            strokeWidth: 2,
+            animationEasing: "ease-out",
+            dot: false,
+            endDot: true,
+            interactive: false,
+          },
+        }),
         h.div.class(cls(styles.grid)).children(
           ...model.projects.map((project) =>
             h.div
@@ -330,18 +383,30 @@ export const App = AppDef.make({
             h.div.class(cls(styles.detailTitle)).children(selected.title),
             h.div.class(cls(styles.detailSection)).children("State"),
             h.div.class(cls(styles.formRow)).children(
-              h.button
-                .class(cls(styles.button))
-                .on("click", AppMessage.ClickedTransition({ event: "Start" }))
-                .children("Start"),
-              h.button
-                .class(cls(styles.button))
-                .on("click", AppMessage.ClickedTransition({ event: "Complete" }))
-                .children("Complete"),
-              h.button
-                .class(cls(styles.button))
-                .on("click", AppMessage.ClickedTransition({ event: "Cancel" }))
-                .children("Cancel"),
+              Button(h, {
+                children: ["Start"],
+                variant: "secondary",
+                className: cls(styles.button),
+                shape: "sharp",
+                buttonSize: "sm",
+                onPress: AppMessage.ClickedTransition({ event: "Start" }),
+              }),
+              Button(h, {
+                children: ["Complete"],
+                variant: "secondary",
+                className: cls(styles.button),
+                shape: "sharp",
+                buttonSize: "sm",
+                onPress: AppMessage.ClickedTransition({ event: "Complete" }),
+              }),
+              Button(h, {
+                children: ["Cancel"],
+                variant: "secondary",
+                className: cls(styles.button),
+                shape: "sharp",
+                buttonSize: "sm",
+                onPress: AppMessage.ClickedTransition({ event: "Cancel" }),
+              }),
             ),
             h.div.class(cls(styles.detailSection)).children("Priority"),
             h.div.children(selected.priority),
@@ -349,57 +414,57 @@ export const App = AppDef.make({
 
     return (
       applyBranding() &&
-      h.div
-        .class(cls(styles.app))
-        .children(
+      h.div.class(cls(styles.app)).children(
+        h.div.class(cls(styles.topbar)).children(
           h.div
-            .class(cls(styles.topbar))
+            .class(cls(styles.workspace))
             .children(
-              h.div
-                .class(cls(styles.workspace))
-                .children(
-                  h.span.class(cls(styles.workspaceMark)).children(initial),
-                  h.span.class(cls(styles.workspaceName)).children(name),
-                ),
-              h.div.class(cls(styles.search)).children("Search"),
-              h.div.class(cls(styles.topSpacer)),
-              h.span.class(cls(styles.headerButton)).children("Help"),
-              h.span.class(cls(styles.headerButton)).children("AI assistant"),
-              model.session === null
-                ? h.button
-                    .class(cls(styles.button, styles.buttonPrimary))
-                    .on("click", AppMessage.ClickedSignIn())
-                    .children("Sign in with GitHub")
-                : h.div.class(cls(styles.avatar)).children(model.session.viewer.name.slice(0, 1)),
+              h.span.class(cls(styles.workspaceMark)).children(initial),
+              h.span.class(cls(styles.workspaceName)).children(name),
             ),
-          h.div
-            .class(cls(styles.body))
-            .children(
-              h.div
-                .class(cls(styles.rail))
-                .children(
-                  h.div.class(cls(styles.railItem, styles.railItemActive)).children("Work"),
-                  h.div.class(cls(styles.railItem)).children("Wiki"),
-                  h.div.class(cls(styles.railItem)).children("Settings"),
-                ),
-              navigation(),
-              h.div
-                .class(cls(styles.main))
-                .children(
-                  toolbar(),
-                  h.div
-                    .class(cls(styles.contentRow))
-                    .children(
-                      model.view === "projects"
-                        ? projectGrid()
-                        : model.view === "issues"
-                          ? issueList()
-                          : board(),
-                      detail(),
-                    ),
-                ),
-            ),
-        )
+          h.div.class(cls(styles.search)).children("Search"),
+          h.div.class(cls(styles.topSpacer)),
+          h.span.class(cls(styles.headerButton)).children("Help"),
+          h.span.class(cls(styles.headerButton)).children("AI assistant"),
+          model.session === null
+            ? Button(h, {
+                children: ["Sign in with GitHub"],
+                variant: "primary",
+                className: cls(styles.button, styles.buttonPrimary),
+                shape: "sharp",
+                buttonSize: "default",
+                onPress: AppMessage.ClickedSignIn(),
+              })
+            : h.div.class(cls(styles.avatar)).children(model.session.viewer.name.slice(0, 1)),
+        ),
+        h.div
+          .class(cls(styles.body))
+          .children(
+            h.div
+              .class(cls(styles.rail))
+              .children(
+                h.div.class(cls(styles.railItem, styles.railItemActive)).children("Work"),
+                h.div.class(cls(styles.railItem)).children("Wiki"),
+                h.div.class(cls(styles.railItem)).children("Settings"),
+              ),
+            navigation(),
+            h.div
+              .class(cls(styles.main))
+              .children(
+                toolbar(),
+                h.div
+                  .class(cls(styles.contentRow))
+                  .children(
+                    model.view === "projects"
+                      ? projectGrid()
+                      : model.view === "issues"
+                        ? issueList()
+                        : board(),
+                    detail(),
+                  ),
+              ),
+          ),
+      )
     );
   },
 });

@@ -37,11 +37,11 @@ Create an Alchemy stage and set the secrets in `.env.local`, then run `pnpm depl
 
 Workspace projects:
 
-![Workspace projects](artifacts/ui/browse-projects.png)
+![Workspace projects](artifacts/ui/fluid-after-shim.png)
 
 Issue list:
 
-![Issue list](artifacts/ui/browse-issue-list.png)
+![Issue list](artifacts/ui/fluid-list.png)
 
 Issue board:
 
@@ -54,6 +54,12 @@ Issue detail:
 Board drag and drop:
 
 ![Board drag and drop](artifacts/ui/drag-verified.png)
+
+## Fluid Functionalism
+
+The Fluid, Bklit charts, and Ramka sources live under `apps/web/src/vendor/effect-ui`. They come from the verified preview cohort pinned in `pnpm-workspace.yaml`. The app renders with a native Effect UI host and keeps accepted values in the parent component.
+
+Stylex is the only styling system. `apps/web/src/vendor/stylex-shim.ts` maps the utility tokens used by the vendored sources to StyleX classes, and the app passes explicit StyleX classes to vendored controls where needed. Tailwind CSS is intentionally not installed or used.
 
 ## Design reference
 

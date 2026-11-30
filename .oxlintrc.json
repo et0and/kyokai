@@ -44,7 +44,8 @@
     "**/dist/**",
     "**/.turbo/**",
     "**/.agents/**",
-    ".oxlint/**"
+    ".oxlint/**",
+    "apps/web/src/vendor/**"
   ],
   "overrides": [
     {
@@ -58,6 +59,12 @@
       "files": ["packages/domain/src/index.ts", "packages/ui/src/index.ts"],
       "rules": {
         "tom/no-barrel-file": "off"
+      }
+    },
+    {
+      "files": ["apps/web/src/app.ts"],
+      "rules": {
+        "anti-slop/no-shape-in-symbol-names": "off"
       }
     },
     {

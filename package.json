@@ -1,6 +1,44 @@
 {
   "name": "kyokai",
   "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalogs": {
+      "core": {
+        "effect": "4.1.6",
+        "xstate": "6.0.0-beta.6",
+        "@xstate/effect": "1.0.0-beta.3",
+        "elysia": "1.4.32",
+        "better-auth": "1.7.29",
+        "alchemy": "2.0.0-beta.87",
+        "@alchemy.run/cloudflare": "2.0.0-beta.87",
+        "@alchemy.run/better-auth": "2.0.0-beta.87",
+        "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@22128c656d2aa86ced33a2d28abe1e226de52bad",
+        "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@22128c656d2aa86ced33a2d28abe1e226de52bad",
+        "drizzle-orm": "0.45.4",
+        "@stylexjs/stylex": "0.19.2",
+        "@stylexjs/unplugin": "0.19.2",
+        "lightningcss": "1.33.0"
+      },
+      "build": {
+        "turbo": "2.11.13",
+        "typescript": "5.9.3",
+        "vite": "8.4.0",
+        "oxlint": "1.95.0",
+        "oxfmt": "0.80.0",
+        "drizzle-kit": "0.31.11"
+      },
+      "test": {
+        "vitest": "5.1.2",
+        "@effect/vitest": "4.1.6",
+        "@playwright/test": "1.65.1",
+        "everystate": "0.4.3"
+      }
+    }
+  },
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
@@ -23,16 +61,24 @@
     "@alchemy.run/cloudflare": "catalog:core",
     "@cloudflare/workers-types": "5.20261129.1",
     "@effect/language-service": "0.87.5",
+    "@effect/platform-node": "4.1.7",
     "@effect/tsgo": "0.74.1",
     "@oxlint/plugins": "1.95.0",
     "@playwright/test": "catalog:test",
     "alchemy": "catalog:core",
     "drizzle-kit": "catalog:build",
+    "effect": "catalog:core",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
     "turbo": "catalog:build",
     "typescript": "catalog:build",
     "vitest": "catalog:test"
   },
-  "packageManager": "pnpm@11.3.0"
+  "overrides": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@22128c656d2aa86ced33a2d28abe1e226de52bad"
+  },
+  "packageManager": "pnpm@11.3.0",
+  "patchedDependencies": {
+    "@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@22128c656d2aa86ced33a2d28abe1e226de52bad": "patches/ui-kit-22128c6-dialog-keyboard.patch"
+  }
 }
