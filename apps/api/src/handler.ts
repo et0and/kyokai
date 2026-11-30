@@ -56,7 +56,9 @@ const route = (
     const repository = yield* Repository;
     const store = yield* ObjectStore;
 
-    if (request.method === "OPTIONS") return json({}, 204);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204 });
+    }
 
     if (path === "/api/dev-login" && request.method === "POST") {
       const response = json({ ok: true });

@@ -25,7 +25,7 @@ export default Alchemy.Stack(
     });
 
     const web = yield* Cloudflare.Website.Vite("Web", {
-      root: "./apps/web",
+      rootDir: "apps/web",
       env: { VITE_API_URL: api.url, VITE_API_MODE: "prod" },
     });
 
