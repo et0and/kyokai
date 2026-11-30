@@ -1,8 +1,8 @@
 import { Command } from "@effect/ui";
 import * as Domain from "@kyokai/domain";
 import { Effect, Schema } from "effect";
-import * as api from "./api.ts";
-import { AppMessage } from "./messages.ts";
+import * as api from "./api";
+import { AppMessage } from "./messages";
 
 class LoadSession extends Command.Service<LoadSession>()("app/LoadSession", {
   success: AppMessage,

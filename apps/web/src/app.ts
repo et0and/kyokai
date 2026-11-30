@@ -11,8 +11,8 @@ import {
   LoadSession,
   ProjectCreated,
   SignIn,
-} from "./commands.ts";
-import { AppMessage, AppModel, type AppModelType } from "./messages.ts";
+} from "./commands";
+import { AppMessage, AppModel, type AppModelType } from "./messages";
 
 type StyleSet = (typeof styles)[keyof typeof styles];
 

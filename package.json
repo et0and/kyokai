@@ -27,6 +27,7 @@
     "@oxlint/plugins": "1.95.0",
     "@playwright/test": "catalog:test",
     "alchemy": "catalog:core",
+    "drizzle-kit": "catalog:build",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
     "turbo": "catalog:build",

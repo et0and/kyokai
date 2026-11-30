@@ -8,7 +8,7 @@ import {
   ProjectId,
   UserId,
   WorkspaceId,
-} from "./ids.ts";
+} from "./ids";
 
 export const MemberRole = Schema.Literals(["owner", "admin", "member"]);
 export type MemberRole = Schema.Schema.Type<typeof MemberRole>;

@@ -40,6 +40,10 @@ Every tenant requirement and customization is data, never code. A `TenantSetting
 
 `FeatureFlag` rows gate UI and routes. `CustomFieldDefinition` rows describe fields, and `CustomFieldValue` rows hold per-issue values. Both are validated against a field type union of text, number, select, date, and person.
 
+## Effect RPC opportunities
+
+The HTTP surface stays web-standard for Better Auth callbacks and binary media. The typed read and command calls are good candidates for `effect/rpc`: `session`, `listProjects`, `listIssues`, `createProject`, `createIssue`, and `transitionIssue` all have Schemas on both sides and would gain end-to-end type safety and batched calls. A future change can expose an `RpcGroup` alongside the HTTP router, keep HTTP for `/api/auth/*` and `/api/media/*`, and have the Effect UI commands call the RPC client. That refactor is deliberately deferred until the deployed HTTP path is verified.
+
 ## Media
 
 Uploaded media always lives in R2. The client asks the worker for a key of the form `workspaces/<workspaceId>/<assetId>/<filename>`, PUTs the bytes to a worker route that checks the tenant prefix and writes them to the R2 binding, then calls a confirm route that writes the `MediaAsset` row. Serving goes through a worker route that checks the session's tenant before reading the object. Nothing writes media to disk or to D1.

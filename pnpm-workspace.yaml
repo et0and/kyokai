@@ -3,6 +3,8 @@ packages:
   - "packages/*"
 
 allowBuilds:
+  esbuild: true
+  msgpackr-extract: true
   workerd: true
 
 catalogs:
@@ -16,6 +18,7 @@ catalogs:
     "@alchemy.run/cloudflare": "2.0.0-beta.87"
     "@alchemy.run/better-auth": "2.0.0-beta.87"
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@6679263b0b1ee6560c71656d39a2ae559b06a27c"
+    "drizzle-orm": "0.45.4"
     "@stylexjs/stylex": "0.19.2"
     "@stylexjs/unplugin": "0.19.2"
     "lightningcss": "1.33.0"
@@ -25,6 +28,7 @@ catalogs:
     vite: "8.4.0"
     oxlint: "1.95.0"
     oxfmt: "0.80.0"
+    "drizzle-kit": "0.31.11"
   test:
     vitest: "5.1.2"
     "@effect/vitest": "4.1.7"

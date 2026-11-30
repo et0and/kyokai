@@ -61,6 +61,12 @@
       }
     },
     {
+      "files": ["apps/api/src/d1.ts"],
+      "rules": {
+        "anti-slop/no-unknown-parameters": "off"
+      }
+    },
+    {
       "files": ["apps/api/src/handler.ts"],
       "rules": {
         "complexity": ["error", 50]

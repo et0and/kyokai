@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { check, conform } from "everystate";
 import { describe, expect, it } from "vitest";
-import { AuthEvent, authSession } from "./auth-session.ts";
-import { boardDrag, DragEvent } from "./board-drag.ts";
-import { issueLifecycle, IssueEvent } from "./issue-lifecycle.ts";
-import { ProjectEvent, projectLifecycle } from "./project-lifecycle.ts";
+import { AuthEvent, authSession } from "./auth-session";
+import { boardDrag, DragEvent } from "./board-drag";
+import { issueLifecycle, IssueEvent } from "./issue-lifecycle";
+import { ProjectEvent, projectLifecycle } from "./project-lifecycle";
 import type { Observation } from "everystate";
-import { recordRun } from "./trace.ts";
+import { recordRun } from "./trace";
 
 const specRoot = new URL("../../specs/", import.meta.url);
 

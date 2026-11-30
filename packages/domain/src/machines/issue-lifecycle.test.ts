@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IssueEvent, nextIssueState } from "./issue-lifecycle.ts";
+import { IssueEvent, nextIssueState } from "./issue-lifecycle";
 
 describe("issue transitions", () => {
   it("starts an issue in the backlog", () => {

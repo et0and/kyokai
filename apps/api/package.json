@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --experimental-strip-types src/dev-server.ts",
+    "dev": "tsx src/dev-server.ts",
     "build": "tsc --noEmit -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "oxlint src",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@kyokai/domain": "workspace:*",
     "better-auth": "catalog:core",
+    "drizzle-orm": "catalog:core",
     "effect": "catalog:core"
   },
   "devDependencies": {
@@ -19,6 +20,7 @@
     "@effect/vitest": "catalog:test",
     "@types/node": "26.6.11",
     "oxlint": "catalog:build",
+    "tsx": "4.23.15",
     "typescript": "catalog:build",
     "vitest": "catalog:test"
   }

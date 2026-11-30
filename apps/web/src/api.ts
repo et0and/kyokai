@@ -1,5 +1,6 @@
 import * as Domain from "@kyokai/domain";
-import { Data, Effect, Schema } from "effect";
+import { Data, Effect, Layer, Schema } from "effect";
+import { FetchHttpClient, HttpBody, HttpClient, HttpClientResponse } from "effect/http";
 
 class ApiClientError extends Data.TaggedError("ApiClientError")<{
   readonly message: string;
@@ -16,136 +17,111 @@ const SessionPayload = Schema.Struct({
 });
 
 const base = () => import.meta.env.VITE_API_URL ?? "";
+const headers = { "content-type": "application/json" };
 
-const request = (path: string, init?: RequestInit) =>
-  Effect.tryPromise({
-    try: () =>
-      fetch(`${base()}${path}`, {
-        ...init,
-        credentials: "include",
-        headers: {
-          "content-type": "application/json",
-          ...init?.headers,
-        },
-      }),
-    catch: (cause) => new ApiClientError({ message: String(cause) }),
-  });
+const clientLayer = Layer.mergeAll(
+  FetchHttpClient.layer,
+  Layer.succeed(FetchHttpClient.RequestInit, { credentials: "include" }),
+);
 
-const responseJson = (response: Response) =>
-  Effect.tryPromise({
-    try: () => response.json() as Promise<unknown>,
-    catch: (cause) => new ApiClientError({ message: String(cause) }),
-  });
+const withClient = <A, E>(effect: Effect.Effect<A, E, HttpClient.HttpClient>) =>
+  Effect.provide(effect, clientLayer);
 
-const expectOk = (response: Response) =>
-  response.ok
-    ? Effect.succeed(response)
-    : Effect.fail(new ApiClientError({ message: `Request failed with ${response.status}` }));
+const decode =
+  <S extends Schema.Constraint>(schema: S) =>
+  (response: HttpClientResponse.HttpClientResponse) =>
+    Effect.flatMap(response.json, (value) =>
+      Schema.decodeUnknownEffect(schema)(value).pipe(
+        Effect.mapError((cause) => new ApiClientError({ message: String(cause) })),
+      ),
+    );
 
 export const loadSession = () =>
-  Effect.flatMap(Effect.flatMap(request("/api/session"), expectOk), (response) =>
-    Effect.flatMap(responseJson(response), (value) =>
-      Schema.decodeUnknownEffect(SessionPayload)(value),
-    ),
+  withClient(
+    Effect.flatMap(HttpClient.get(`${base()}/api/session`, { headers }), decode(SessionPayload)),
   );
 
 const signInWithGitHub = () =>
-  Effect.flatMap(
+  withClient(
     Effect.flatMap(
-      request("/api/auth/sign-in/social?provider=github", { method: "POST" }),
-      expectOk,
+      HttpClient.post(`${base()}/api/auth/sign-in/social?provider=github`, {
+        headers,
+      }),
+      decode(Schema.Struct({ url: Schema.String })),
     ),
-    (response) =>
-      Effect.flatMap(
-        Effect.flatMap(responseJson(response), (value) =>
-          Effect.catch(
-            Schema.decodeUnknownEffect(Schema.Struct({ url: Schema.String }))(value),
-            () =>
-              Effect.succeed({
-                url: `${base()}/api/auth/sign-in/social?provider=github`,
-              }),
-          ),
-        ),
-        (parsed) => Effect.sync(() => window.location.assign(parsed.url)),
-      ),
-  );
+  ).pipe(Effect.flatMap((result) => Effect.sync(() => window.location.assign(result.url))));
 
 export const signIn = () =>
   import.meta.env.VITE_API_MODE === "dev"
-    ? Effect.flatMap(
-        Effect.flatMap(request("/api/dev-login", { method: "POST", body: "{}" }), expectOk),
-        loadSession,
+    ? withClient(
+        Effect.flatMap(
+          HttpClient.post(`${base()}/api/dev-login`, {
+            headers,
+            body: HttpBody.jsonUnsafe({}),
+          }),
+          () => loadSession(),
+        ),
       )
     : Effect.flatMap(signInWithGitHub(), () => Effect.never);
 
 export const listProjects = () =>
-  Effect.flatMap(Effect.flatMap(request("/api/projects"), expectOk), (response) =>
-    Effect.flatMap(responseJson(response), (value) =>
-      Schema.decodeUnknownEffect(Schema.Array(Domain.Project))(value),
+  withClient(
+    Effect.flatMap(
+      HttpClient.get(`${base()}/api/projects`, { headers }),
+      decode(Schema.Array(Domain.Project)),
     ),
   );
 
 export const listIssues = (projectId: string | null) => {
   const query = projectId === null ? "" : `?projectId=${projectId}`;
-  return Effect.flatMap(Effect.flatMap(request(`/api/issues${query}`), expectOk), (response) =>
-    Effect.flatMap(responseJson(response), (value) =>
-      Schema.decodeUnknownEffect(Schema.Array(Domain.Issue))(value),
+  return withClient(
+    Effect.flatMap(
+      HttpClient.get(`${base()}/api/issues${query}`, { headers }),
+      decode(Schema.Array(Domain.Issue)),
     ),
   );
 };
 
 export const createProject = (name: string, key: string) =>
-  Effect.flatMap(
+  withClient(
     Effect.flatMap(
-      request("/api/projects", {
-        method: "POST",
-        body: JSON.stringify({ name, key, description: "" }),
+      HttpClient.post(`${base()}/api/projects`, {
+        headers,
+        body: HttpBody.jsonUnsafe({ name, key, description: "" }),
       }),
-      expectOk,
+      decode(Domain.Project),
     ),
-    (response) =>
-      Effect.flatMap(responseJson(response), (value) =>
-        Schema.decodeUnknownEffect(Domain.Project)(value),
-      ),
   );
 
 export const createIssue = (title: string, projectId: string | null) =>
-  Effect.flatMap(
+  withClient(
     Effect.flatMap(
-      request("/api/issues", {
-        method: "POST",
-        body: JSON.stringify({
+      HttpClient.post(`${base()}/api/issues`, {
+        headers,
+        body: HttpBody.jsonUnsafe({
           projectId,
           title,
           description: "",
           priority: "none",
         }),
       }),
-      expectOk,
+      decode(Domain.Issue),
     ),
-    (response) =>
-      Effect.flatMap(responseJson(response), (value) =>
-        Schema.decodeUnknownEffect(Domain.Issue)(value),
-      ),
   );
 
 export const transitionIssue = (id: string, event: string) =>
-  Effect.flatMap(
+  withClient(
     Effect.flatMap(
-      request(`/api/issues/${id}/transition`, {
-        method: "POST",
-        body: JSON.stringify({ event }),
+      HttpClient.post(`${base()}/api/issues/${id}/transition`, {
+        headers,
+        body: HttpBody.jsonUnsafe({ event }),
       }),
-      expectOk,
-    ),
-    (response) =>
-      Effect.flatMap(responseJson(response), (value) =>
-        Schema.decodeUnknownEffect(
-          Schema.Struct({
-            id: Schema.String,
-            stateId: Schema.String,
-            group: Schema.String,
-          }),
-        )(value),
+      decode(
+        Schema.Struct({
+          id: Schema.String,
+          stateId: Schema.String,
+          group: Schema.String,
+        }),
       ),
+    ),
   );

@@ -1,8 +1,8 @@
 import { createServer } from "node:http";
 import { Effect } from "effect";
-import { handle } from "./handler.ts";
-import { makeMemoryObjectStore, makeMemoryRepository } from "./memory.ts";
-import { ObjectStore, Repository } from "./services.ts";
+import { handle } from "./handler";
+import { makeMemoryObjectStore, makeMemoryRepository } from "./memory";
+import { ObjectStore, Repository } from "./services";
 
 const port = Number(process.env.PORT ?? 8787);
 const repository = makeMemoryRepository();

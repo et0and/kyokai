@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { handle } from "../handler.ts";
-import { makeMemoryObjectStore, makeMemoryRepository } from "../memory.ts";
-import { ObjectStore, Repository } from "../services.ts";
+import { handle } from "../handler";
+import { makeMemoryObjectStore, makeMemoryRepository } from "../memory";
+import { ObjectStore, Repository } from "../services";
 
 const makeServices = () => ({
   repository: makeMemoryRepository(),

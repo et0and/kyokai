@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { Branding, FeatureFlag, FieldDefinition, IssueState, Priority } from "./models.ts";
+import { Branding, FeatureFlag, FieldDefinition, IssueState, Priority } from "./models";
 
 export const TenantConfig = Schema.Struct({
   branding: Branding,

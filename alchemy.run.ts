@@ -8,7 +8,7 @@ export default Alchemy.Stack(
   { providers: Cloudflare.providers(), state: Cloudflare.state() },
   Effect.gen(function* () {
     const db = yield* Cloudflare.D1.Database("KyokaiDb", {
-      migrations: "./apps/api/migrations",
+      migrations: "./apps/api/drizzle",
     });
     const media = yield* Cloudflare.R2.Bucket("KyokaiMedia");
 
@@ -20,7 +20,7 @@ export default Alchemy.Stack(
         BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
         GITHUB_CLIENT_ID: Config.String("GITHUB_CLIENT_ID"),
         GITHUB_CLIENT_SECRET: Config.Redacted("GITHUB_CLIENT_SECRET"),
-        APP_URL: Config.String("APP_URL"),
+        APP_URL: Config.String("APP_URL").pipe(Config.withDefault("")),
       },
     });
 

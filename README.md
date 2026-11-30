@@ -33,6 +33,28 @@ Create an Alchemy stage and set the secrets in `.env.local`, then run `pnpm depl
 - `packages/ui` — shared StyleX styles
 - `tests` — Playwright end-to-end flow
 
+## Screenshots
+
+Workspace projects:
+
+![Workspace projects](artifacts/ui/browse-projects.png)
+
+Issue list:
+
+![Issue list](artifacts/ui/browse-issue-list.png)
+
+Issue board:
+
+![Issue board](artifacts/ui/browse-issue-board.png)
+
+Issue detail:
+
+![Issue detail](artifacts/ui/browse-issue-detail.png)
+
+Board drag and drop:
+
+![Board drag and drop](artifacts/ui/drag-verified.png)
+
 ## Design reference
 
 The visual target is Plane. Measured tokens and screen descriptions are in [docs/plane-design-spec.md](docs/plane-design-spec.md). Our screenshots are in `artifacts/ui/`.

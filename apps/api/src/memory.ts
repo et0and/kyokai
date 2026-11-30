@@ -1,7 +1,7 @@
 import * as Domain from "@kyokai/domain";
 import { Schema } from "effect";
 import { Effect } from "effect";
-import type { ObjectStore, Repository, TenantConfig } from "./services.ts";
+import type { ObjectStore, Repository, TenantConfig } from "./services";
 
 const workspaceId = Schema.decodeSync(Domain.WorkspaceId)("ws-kyokai");
 const userId = Schema.decodeSync(Domain.UserId)("u-demo");

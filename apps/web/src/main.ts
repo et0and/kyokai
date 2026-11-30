@@ -1,6 +1,6 @@
 import { BrowserHost } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
-import { App, AppDef } from "./app.ts";
+import { App, AppDef } from "./app";
 import {
   IssueCreated,
   IssueTransitioned,
@@ -8,7 +8,7 @@ import {
   LoadSession,
   ProjectCreated,
   SignIn,
-} from "./commands.ts";
+} from "./commands";
 import "./index.css";
 
 const Main = BrowserHost.mount(App, {}, document.getElementById("app")!);

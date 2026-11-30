@@ -4,5 +4,5 @@ export interface Env {
   readonly BETTER_AUTH_SECRET: string;
   readonly GITHUB_CLIENT_ID: string;
   readonly GITHUB_CLIENT_SECRET: string;
-  readonly APP_URL: string;
+  readonly APP_URL?: string | undefined;
 }

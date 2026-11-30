@@ -1,6 +1,6 @@
 import * as Domain from "@kyokai/domain";
 import { Effect, Schema } from "effect";
-import { json, ObjectStore, Repository, RepositoryError } from "./services.ts";
+import { json, ObjectStore, Repository, RepositoryError } from "./services";
 
 class ApiError extends Error {
   readonly _tag = "ApiError" as const;
