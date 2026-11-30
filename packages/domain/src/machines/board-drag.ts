@@ -11,35 +11,37 @@ export const DragEvent = {
 
 export type DragEventName = (typeof DragEvent)[keyof typeof DragEvent];
 
+export type BoardDragState = "idle" | "dragging" | "dropping" | "error";
+
+export const dragTransitions = {
+  idle: { Grab: "dragging" },
+  dragging: {
+    Hover: "dragging",
+    Drop: "dropping",
+    Fail: "error",
+    Cancel: "idle",
+  },
+  dropping: { Reset: "idle", Fail: "error" },
+  error: { Reset: "idle" },
+} as const satisfies Record<BoardDragState, Partial<Record<DragEventName, BoardDragState>>>;
+
+export const nextDragState = (state: BoardDragState, event: DragEventName): BoardDragState | null =>
+  dragTransitions[state][event as keyof (typeof dragTransitions)[typeof state]] ?? null;
+
+const states = Object.fromEntries(
+  Object.entries(dragTransitions).map(([state, transitions]) => {
+    const on = Object.fromEntries(
+      Object.entries(transitions).map(([event, target]) => [event, { target }]),
+    );
+    return state === "dragging"
+      ? [state, { entry: () => ({ context: { everGrabbed: true } }), on }]
+      : [state, { on }];
+  }),
+);
+
 export const boardDrag = setupEffect().createMachine({
   id: "boardDrag",
   initial: "idle",
   context: { everGrabbed: false },
-  states: {
-    idle: {
-      on: {
-        [DragEvent.Grab]: { target: "dragging" },
-      },
-    },
-    dragging: {
-      entry: () => ({ context: { everGrabbed: true } }),
-      on: {
-        [DragEvent.Hover]: { target: "dragging" },
-        [DragEvent.Drop]: { target: "dropping" },
-        [DragEvent.Fail]: { target: "error" },
-        [DragEvent.Cancel]: { target: "idle" },
-      },
-    },
-    dropping: {
-      on: {
-        [DragEvent.Reset]: { target: "idle" },
-        [DragEvent.Fail]: { target: "error" },
-      },
-    },
-    error: {
-      on: { [DragEvent.Reset]: { target: "idle" } },
-    },
-  },
+  states,
 });
-
-export type BoardDragState = keyof typeof boardDrag.states;

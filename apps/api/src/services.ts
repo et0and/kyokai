@@ -76,9 +76,6 @@ export const json = <T>(body: T, status = 200): Response =>
     status,
     headers: {
       "content-type": "application/json",
-      "access-control-allow-origin": "*",
-      "access-control-allow-headers": "content-type",
-      "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
     },
   });
 

@@ -39,6 +39,16 @@ export const nextIssueState = (
 ): IssueLifecycleState | null =>
   issueTransitions[state][event as keyof (typeof issueTransitions)[typeof state]] ?? null;
 
+export const issueEventForTarget = (
+  state: IssueLifecycleState,
+  target: IssueLifecycleState,
+): IssueEventName | null => {
+  const entry = Object.entries(issueTransitions[state]).find(
+    ([, destination]) => destination === target,
+  );
+  return (entry?.[0] as IssueEventName | undefined) ?? null;
+};
+
 const states = Object.fromEntries(
   Object.entries(issueTransitions).map(([state, transitions]) => {
     const on = Object.fromEntries(

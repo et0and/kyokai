@@ -4,9 +4,13 @@ import { handle } from "../handler.ts";
 import { makeMemoryObjectStore, makeMemoryRepository } from "../memory.ts";
 import { ObjectStore, Repository } from "../services.ts";
 
-const makeRun = () => {
-  const repository = makeMemoryRepository();
-  const store = makeMemoryObjectStore();
+const makeServices = () => ({
+  repository: makeMemoryRepository(),
+  store: makeMemoryObjectStore(),
+});
+
+const makeRun = (services = makeServices()) => {
+  const { repository, store } = services;
   return async (request: Request): Promise<Response> =>
     Effect.runPromise(
       handle(request).pipe(
@@ -129,6 +133,44 @@ describe("api", () => {
     const fetched = await run(signedIn(`/api/media/${signed.assetId}`));
     expect(fetched.status).toBe(200);
     expect(fetched.headers.get("content-type")).toBe("image/png");
+  });
+
+  it("cannot read another tenant's issues or media", async () => {
+    const services = makeServices();
+    const owner = makeRun(services);
+    const other = makeRun(services);
+
+    const created = await owner(
+      signedIn("/api/issues", {
+        method: "POST",
+        body: JSON.stringify({
+          projectId: null,
+          title: "Private issue",
+          description: "",
+          priority: "none",
+        }),
+      }),
+    );
+    const issue = (await created.json()) as { id: string };
+
+    const otherRequest = new Request("http://localhost:8787/api/issues", {
+      headers: { cookie: "kyokai_session=other-demo" },
+    });
+    const otherResponse = await other(otherRequest);
+    const otherIssues = (await otherResponse.json()) as Array<{ id: string }>;
+    expect(otherIssues.map((item) => item.id)).not.toContain(issue.id);
+
+    const denied = await other(
+      new Request(`http://localhost:8787/api/issues/${issue.id}/transition`, {
+        method: "POST",
+        headers: {
+          cookie: "kyokai_session=other-demo",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ event: "Start" }),
+      }),
+    );
+    expect(denied.status).toBe(404);
   });
 
   it("rejects an upload key from another tenant", async () => {

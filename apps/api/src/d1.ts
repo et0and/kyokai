@@ -56,23 +56,57 @@ export const makeD1Repository = (env: Env): Repository => ({
     Effect.gen(function* () {
       const found = yield* rows<{
         userId: string;
-        workspaceId: string;
         login: string;
         name: string;
         image: string | null;
       }>(
         env,
-        `SELECT s.userId, m.workspaceId, u.name, u.email AS login, u.image
+        `SELECT s.userId, u.name, u.email AS login, u.image
          FROM session s JOIN user u ON u.id = s.userId
-         JOIN workspace_member m ON m.userId = s.userId
-         WHERE s.token = ? AND s.expiresAt > ? LIMIT 1`,
-        [token, Date.now()],
+         WHERE s.token = ? LIMIT 1`,
+        [token],
       );
       const row = found[0];
       if (row === undefined) return null;
+
+      const memberships = yield* rows<{ workspaceId: string }>(
+        env,
+        "SELECT workspaceId FROM workspace_member WHERE userId = ? LIMIT 1",
+        [row.userId],
+      );
+      const existing = memberships[0]?.workspaceId;
+      const workspaceId = Schema.decodeSync(Domain.WorkspaceId)(existing ?? `ws-${row.userId}`);
+      if (existing === undefined) {
+        yield* run(
+          env,
+          `INSERT OR IGNORE INTO workspace_member (id, workspaceId, userId, role, joinedAt)
+           VALUES (?, ?, ?, ?, ?)`,
+          [`m-${row.userId}`, workspaceId, row.userId, "owner", new Date().toISOString()],
+        );
+        yield* run(
+          env,
+          `INSERT OR IGNORE INTO branding (workspaceId, productName, logoAssetId,
+             primaryColor, accentColor, fontFamily, customDomain)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [workspaceId, "kyōkai", null, "#006399", "#26b5ce", "Inter, system-ui, sans-serif", null],
+        );
+        yield* run(
+          env,
+          `INSERT OR IGNORE INTO feature_flag (workspaceId, key, enabled)
+           VALUES (?, ?, ?), (?, ?, ?)`,
+          [workspaceId, "board", 1, workspaceId, "media", 1],
+        );
+        const backlog = Schema.decodeSync(Domain.IssueStateId)(`s-${workspaceId}-backlog`);
+        yield* run(
+          env,
+          `INSERT OR IGNORE INTO issue_state (id, workspaceId, name, color, groupName, position)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [backlog, workspaceId, "Backlog", "#848890", "backlog", 0],
+        );
+      }
       return {
         userId: Schema.decodeSync(Domain.UserId)(row.userId),
-        workspaceId: Schema.decodeSync(Domain.WorkspaceId)(row.workspaceId),
+        workspaceId,
         login: row.login,
         name: row.name,
         avatarUrl: row.image,

@@ -73,30 +73,46 @@ export const makeMemoryRepository = (): Repository => {
     name: "Demo User",
     avatarUrl: null,
   };
+  const otherWorkspaceId = Schema.decodeSync(Domain.WorkspaceId)("ws-other");
+  const otherViewer: Domain.Viewer = {
+    userId: Schema.decodeSync(Domain.UserId)("u-other"),
+    workspaceId: otherWorkspaceId,
+    login: "other",
+    name: "Other User",
+    avatarUrl: null,
+  };
 
   return {
     workspaceIdForHost: () => Effect.succeed(workspaceId),
-    viewerForToken: (token) => Effect.succeed(token === "dev-demo" ? viewer : null),
+    viewerForToken: (token) =>
+      Effect.succeed(token === "dev-demo" ? viewer : token === "other-demo" ? otherViewer : null),
     configForWorkspace: () => Effect.succeed(config),
-    listProjects: () => Effect.succeed(Array.from(projects.values())),
+    listProjects: (workspace) =>
+      Effect.succeed(
+        Array.from(projects.values()).filter((project) => project.workspaceId === workspace),
+      ),
     createProject: (project) =>
       Effect.sync(() => {
         projects.set(project.id, project);
       }),
-    listIssues: (_, projectId) =>
+    listIssues: (workspace, projectId) =>
       Effect.succeed(
         Array.from(issues.values()).filter(
-          (issue) => projectId === null || issue.projectId === projectId,
+          (issue) =>
+            issue.workspaceId === workspace &&
+            (projectId === null || issue.projectId === projectId),
         ),
       ),
     createIssue: (issue) =>
       Effect.sync(() => {
         issues.set(issue.id, issue);
       }),
-    getIssue: (_, id) => Effect.succeed(issues.get(id) ?? null),
-    setState: (_, issueId, stateId, _group, updatedAt) =>
+    getIssue: (workspace, id) =>
+      Effect.succeed(issues.get(id)?.workspaceId === workspace ? (issues.get(id) ?? null) : null),
+    setState: (workspace, issueId, stateId, _group, updatedAt) =>
       Effect.sync(() => {
         const issue = issues.get(issueId);
+        if (issue?.workspaceId !== workspace) return;
         if (issue !== undefined) {
           issues.set(issueId, {
             ...issue,
@@ -109,7 +125,8 @@ export const makeMemoryRepository = (): Repository => {
       Effect.sync(() => {
         assets.set(asset.id, asset);
       }),
-    getMediaAsset: (_, id) => Effect.succeed(assets.get(id) ?? null),
+    getMediaAsset: (workspace, id) =>
+      Effect.succeed(assets.get(id)?.workspaceId === workspace ? (assets.get(id) ?? null) : null),
   };
 };
 

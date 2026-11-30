@@ -31,11 +31,11 @@ const parse = <S extends Schema.Constraint>(schema: S, input: string) =>
 
 const tokenFrom = (request: Request): string | undefined => {
   const cookie = request.headers.get("cookie") ?? "";
-  const entry = cookie
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith("kyokai_session="));
-  return entry?.slice("kyokai_session=".length);
+  const parts = cookie.split(";").map((part) => part.trim());
+  const dev = parts.find((part) => part.startsWith("kyokai_session="));
+  if (dev !== undefined) return dev.slice("kyokai_session=".length);
+  const auth = parts.find((part) => part.startsWith("better-auth.session_token="));
+  return auth?.slice("better-auth.session_token=".length);
 };
 
 const requireViewer = (request: Request) =>

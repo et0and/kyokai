@@ -44,6 +44,7 @@ export const AppMessage = UiSchema.TaggedEnum({
   ClickedCreateProject: {},
   SucceededCreateProject: { project: Domain.Project },
   ClickedTransition: { event: Schema.String },
+  DroppedOnColumn: { issueId: Domain.IssueId, group: Domain.StateGroup },
   SucceededTransition: {
     id: Domain.IssueId,
     stateId: Domain.IssueStateId,

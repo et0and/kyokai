@@ -42,11 +42,11 @@ Every tenant requirement and customization is data, never code. A `TenantSetting
 
 ## Media
 
-Uploaded media always lives in R2. The worker issues a presigned PUT for a key of the form `workspaces/<workspaceId>/<assetId>/<filename>`. The client uploads directly to R2, then calls a confirm route that writes the `MediaAsset` row. Serving goes through a worker route that checks the session's tenant before reading the object. Nothing writes media to disk or to D1.
+Uploaded media always lives in R2. The client asks the worker for a key of the form `workspaces/<workspaceId>/<assetId>/<filename>`, PUTs the bytes to a worker route that checks the tenant prefix and writes them to the R2 binding, then calls a confirm route that writes the `MediaAsset` row. Serving goes through a worker route that checks the session's tenant before reading the object. Nothing writes media to disk or to D1.
 
 ## State machines
 
-Domain transitions live in XState v5 machines. Effect code enters through machine actions and actors, never through components.
+Domain transitions live in XState v6 machines. Effect code enters through machine actions and actors, never through components.
 
 1. `issueLifecycle` — backlog, unstarted, started, completed, cancelled. Events: START, COMPLETE, CANCEL, REOPEN, MOVE, ASSIGN, SET_PRIORITY. Guards reject illegal moves (for example, COMPLETE from backlog without START is rejected because Plane requires work to begin).
 2. `projectLifecycle` — planned, in progress, paused, completed, cancelled. Events: START, PAUSE, RESUME, COMPLETE, CANCEL, REOPEN.

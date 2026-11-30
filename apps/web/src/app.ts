@@ -1,6 +1,9 @@
 import { Html } from "@effect/ui/html";
+import * as Domain from "@kyokai/domain";
+import { issueEventForTarget, nextDragState } from "@kyokai/domain";
 import { styles } from "@kyokai/ui";
 import * as stylex from "@stylexjs/stylex";
+import { Schema } from "effect";
 import {
   IssueCreated,
   IssueTransitioned,
@@ -102,6 +105,18 @@ export const App = AppDef.make({
               event,
             }),
           ),
+
+    DroppedOnColumn: ($, { issueId, group }) => {
+      const issue = $.model.issues.find((item) => item.id === issueId);
+      const session = $.model.session;
+      if (issue === undefined || session === null) return $.model;
+      const current = session.config.states.find((state) => state.id === issue.stateId);
+      if (current === undefined) return $.model;
+      if (nextDragState("dragging", "Drop") !== "dropping") return $.model;
+      const event = issueEventForTarget(current.group, group);
+      if (event === null) return $.model;
+      return $.run(IssueTransitioned.make({ id: issueId, event }));
+    },
 
     SucceededTransition: ($, { id, stateId }) =>
       $.evolve({
@@ -212,11 +227,28 @@ export const App = AppDef.make({
           h.div
             .key(state.id)
             .class(cls(styles.column))
+            .attr("data-testid", `board-column-${state.group}`)
+            .dropTarget({
+              accepts: ["application/x-kyokai-issue"],
+              dropEffect: "move",
+            })
+            .on("drop", ({ data }) => {
+              const id = data["application/x-kyokai-issue"];
+              return id === undefined
+                ? undefined
+                : AppMessage.DroppedOnColumn({
+                    issueId: Schema.decodeSync(Domain.IssueId)(id),
+                    group: state.group,
+                  });
+            })
             .children(
               h.div
                 .class(cls(styles.columnHeader))
                 .children(
-                  h.span.class(cls(styles.stateDot)).style({ color: state.color }).children(""),
+                  h.span
+                    .class(cls(styles.stateDot))
+                    .style({ "--kyokai-state-color": state.color })
+                    .children(""),
                   h.span.children(state.name),
                   h.span.children(
                     String(model.issues.filter((issue) => issue.stateId === state.id).length),
@@ -228,6 +260,8 @@ export const App = AppDef.make({
                   h.div
                     .key(issue.id)
                     .class(cls(styles.issueCard))
+                    .attr("data-testid", `issue-card-${issue.id}`)
+                    .draggable({ "application/x-kyokai-issue": issue.id })
                     .on("click", AppMessage.ClickedIssue({ id: issue.id }))
                     .children(
                       h.div.children(`KY-${issue.number}`),

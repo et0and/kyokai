@@ -335,6 +335,7 @@ export const styles = stylex.create({
     height: "12px",
     borderRadius: "50%",
     border: "1.5px solid currentColor",
+    color: "var(--kyokai-state-color, #848890)",
     flexShrink: 0,
   },
   priorityBars: {

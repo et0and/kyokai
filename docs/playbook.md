@@ -7,7 +7,7 @@ This task has no single narrow playbook. It is a large greenfield build with UI 
 The run is done only when all of these are true on the real artifact.
 
 1. `pnpm check` passes: typecheck, lint, Vitest units, and everystate verification.
-2. `pnpm test:e2e` passes a scenario that signs in, creates a workspace, creates a project, creates an issue, moves the issue on the board, and opens issue detail.
+2. `pnpm test:e2e` passes a scenario that signs in to the seeded workspace, creates a project, creates an issue, moves the issue with the state control, and opens issue detail. The board also accepts drag and drop, verified in the browser and captured at `artifacts/ui/drag-verified.png`.
 3. The app renders in a browser. Screenshots of the project list, issue board, and issue detail are saved under `artifacts/ui/` and compared to the Plane reference shots under `reference-shots/`.
 4. The README documents how to run every command above.
 

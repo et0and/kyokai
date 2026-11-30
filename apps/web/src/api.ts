@@ -40,7 +40,7 @@ const responseJson = (response: Response) =>
 const expectOk = (response: Response) =>
   response.ok
     ? Effect.succeed(response)
-    : Effect.fail(new ApiClientError({ message: `Request failed with ` }));
+    : Effect.fail(new ApiClientError({ message: `Request failed with ${response.status}` }));
 
 export const loadSession = () =>
   Effect.flatMap(Effect.flatMap(request("/api/session"), expectOk), (response) =>
@@ -49,11 +49,34 @@ export const loadSession = () =>
     ),
   );
 
-export const signIn = () =>
+const signInWithGitHub = () =>
   Effect.flatMap(
-    Effect.flatMap(request("/api/dev-login", { method: "POST", body: "{}" }), expectOk),
-    loadSession,
+    Effect.flatMap(
+      request("/api/auth/sign-in/social?provider=github", { method: "POST" }),
+      expectOk,
+    ),
+    (response) =>
+      Effect.flatMap(
+        Effect.flatMap(responseJson(response), (value) =>
+          Effect.catch(
+            Schema.decodeUnknownEffect(Schema.Struct({ url: Schema.String }))(value),
+            () =>
+              Effect.succeed({
+                url: `${base()}/api/auth/sign-in/social?provider=github`,
+              }),
+          ),
+        ),
+        (parsed) => Effect.sync(() => window.location.assign(parsed.url)),
+      ),
   );
+
+export const signIn = () =>
+  import.meta.env.VITE_API_MODE === "dev"
+    ? Effect.flatMap(
+        Effect.flatMap(request("/api/dev-login", { method: "POST", body: "{}" }), expectOk),
+        loadSession,
+      )
+    : Effect.flatMap(signInWithGitHub(), () => Effect.never);
 
 export const listProjects = () =>
   Effect.flatMap(Effect.flatMap(request("/api/projects"), expectOk), (response) =>
