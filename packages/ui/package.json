@@ -1,0 +1,27 @@
+{
+  "name": "@kyokai/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@effect/ui": "catalog:core",
+    "@kyokai/domain": "workspace:*",
+    "@stylexjs/stylex": "catalog:core",
+    "effect": "catalog:core"
+  },
+  "devDependencies": {
+    "@stylexjs/unplugin": "catalog:core",
+    "lightningcss": "catalog:core",
+    "oxlint": "catalog:build",
+    "typescript": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

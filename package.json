@@ -11,12 +11,20 @@
     "test": "turbo run test",
     "verify:machines": "turbo run verify:machines",
     "test:e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm verify:machines"
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm verify:machines",
+    "format:check": "oxfmt --check .",
+    "format": "oxfmt --write ."
   },
   "devDependencies": {
-    "turbo": "^2.5.8",
-    "typescript": "^5.9.2",
-    "vitest": "catalog:test",
-    "@playwright/test": "catalog:test"
+    "@alchemy.run/better-auth": "catalog:core",
+    "@alchemy.run/cloudflare": "catalog:core",
+    "@cloudflare/workers-types": "5.20261129.1",
+    "@playwright/test": "catalog:test",
+    "alchemy": "catalog:core",
+    "oxfmt": "catalog:build",
+    "oxlint": "catalog:build",
+    "turbo": "catalog:build",
+    "typescript": "catalog:build",
+    "vitest": "catalog:test"
   }
 }

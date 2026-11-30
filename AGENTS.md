@@ -1,4 +1,4 @@
-# Lattice
+# kyōkai
 
 Smallest correct change. Follow local patterns. Verify before handoff.
 
@@ -7,7 +7,7 @@ Smallest correct change. Follow local patterns. Verify before handoff.
 - Application code uses Effect TS and Effect UI only. Do not add React, Solid, Vue, Svelte, or hand-rolled DOM rendering.
 - Styles use Stylex (`stylex.create`, `stylex.props`). No CSS modules, Tailwind, or inline style objects outside Stylex.
 - Infrastructure is Alchemy on Cloudflare. Do not add Wrangler config by hand; Alchemy owns deploys.
-- Domain transitions are XState v5 machines whose actions run Effect code. Do not scatter transition checks across components.
+- Domain transitions are XState v6 machines whose actions run Effect code. Do not scatter transition checks across components.
 - Every machine gets an everystate verification spec. Verification runs in CI.
 - Tests: Vitest for units, Playwright for end-to-end. Assert observable behavior, not internal calls.
 - Auth is Better Auth with GitHub OAuth. Secrets come from the environment; never commit them.

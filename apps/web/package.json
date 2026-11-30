@@ -1,0 +1,28 @@
+{
+  "name": "@kyokai/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@effect/ui": "catalog:core",
+    "@kyokai/domain": "workspace:*",
+    "@kyokai/ui": "workspace:*",
+    "@stylexjs/stylex": "catalog:core",
+    "better-auth": "catalog:core",
+    "effect": "catalog:core"
+  },
+  "devDependencies": {
+    "@stylexjs/unplugin": "catalog:core",
+    "lightningcss": "catalog:core",
+    "oxlint": "catalog:build",
+    "typescript": "catalog:build",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

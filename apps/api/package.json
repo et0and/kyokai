@@ -1,0 +1,23 @@
+{
+  "name": "@kyokai/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitest run --passWithNoTests",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kyokai/domain": "workspace:*",
+    "better-auth": "catalog:core",
+    "effect": "catalog:core"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:test",
+    "oxlint": "catalog:build",
+    "typescript": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

@@ -18,9 +18,31 @@ Issue       { id, workspaceId, projectId|null, number, title, description,
               parentId|null, createdBy, createdAt, updatedAt }
 Label       { id, workspaceId, name, color }
 Activity    { id, workspaceId, entityId, actorId, kind, at }
+Branding    { workspaceId, productName, logoAssetId|null, primaryColor,
+              accentColor, fontFamily, customDomain|null }
+Setting     { workspaceId, key, value }
+FeatureFlag { workspaceId, key, enabled }
+FieldDef    { id, workspaceId, name, type, options[], position }
+FieldValue  { workspaceId, issueId, fieldId, value }
+MediaAsset  { id, workspaceId, r2Key, contentType, byteSize, filename,
+              uploadedBy, createdAt }
 ```
 
 `IssueState.group` is one of `backlog | unstarted | started | completed | cancelled`. The board columns are derived by grouping states on `group`, not by storing a column string on the issue.
+
+## Tenancy and white labelling
+
+A workspace is the tenant boundary. Every domain record, every D1 query, and every R2 key carries `workspaceId`. The worker resolves the tenant from the signed-in session, then passes a `Viewer` that holds the resolved `workspaceId` into each domain call. A request for one tenant cannot name another tenant's record, because record ids are branded by tenant at creation and queries always include the tenant key.
+
+Every tenant requirement and customization is data, never code. A `TenantSetting` row has a typed key and a JSON value validated by an Effect Schema for that key. The keys cover branding, feature flags, issue states, priority levels, issue types, board groups, custom fields, and workflow rules. The worker reads settings at the request boundary and returns them with the session. The browser renders from those settings, so adding a state or a field never needs a code change or a rebuild.
+
+`Branding` holds the product name, logo asset id, two colors, a font family, and an optional custom domain. The browser reads branding once after sign-in and writes CSS custom properties on the document root. StyleX styles reference those properties. A custom domain resolves to the same app; the worker maps the `Host` header to a workspace before it reads the session.
+
+`FeatureFlag` rows gate UI and routes. `CustomFieldDefinition` rows describe fields, and `CustomFieldValue` rows hold per-issue values. Both are validated against a field type union of text, number, select, date, and person.
+
+## Media
+
+Uploaded media always lives in R2. The worker issues a presigned PUT for a key of the form `workspaces/<workspaceId>/<assetId>/<filename>`. The client uploads directly to R2, then calls a confirm route that writes the `MediaAsset` row. Serving goes through a worker route that checks the session's tenant before reading the object. Nothing writes media to disk or to D1.
 
 ## State machines
 
@@ -31,11 +53,11 @@ Domain transitions live in XState v5 machines. Effect code enters through machin
 3. `authSession` — signed out, signing in, signed in, failed. Events: SIGN_IN, SUCCESS, FAILURE, SIGN_OUT.
 4. `boardDrag` — idle, dragging, dropping, error. Events: GRAB, HOVER, DROP, CANCEL. Guards reject dropping into a column that does not allow the issue's current group.
 
-Each machine ships with an everystate spec that enumerates reachable states and asserted invariants. The verification command is part of the required test sequence.
+Each machine has a TLA+ spec and a TLC config checked by everystate. everystate reads TLA+, not XState, so the Vitest suite records real machine runs as JSONL traces and calls `conform` to prove the implementation follows the checked model. Both the model check and the conformance check run in CI.
 
 ## Boundaries
 
-- HTTP requests enter an Elysia worker on Cloudflare, parse into Effect Schema types, then call pure domain functions.
+- HTTP requests enter an Effect `HttpRouter` in a Cloudflare Worker, parse into Effect Schema types, then call pure domain functions.
 - The browser app reads the same domain types from a shared package. No framework-specific types cross that boundary.
 - Better Auth owns sessions. The worker reads the session at the request boundary and passes a `Viewer` into domain calls.
 - D1 is the only persistence. Every query is scoped by `workspaceId`.

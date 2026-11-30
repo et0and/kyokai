@@ -1,0 +1,28 @@
+{
+  "name": "@kyokai/domain",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint src",
+    "test": "vitest run",
+    "verify:machines": "vitest run src/machines/verification.test.ts"
+  },
+  "dependencies": {
+    "@xstate/effect": "catalog:core",
+    "effect": "catalog:core",
+    "xstate": "catalog:core"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:test",
+    "@types/node": "26.6.11",
+    "everystate": "catalog:test",
+    "oxlint": "catalog:build",
+    "typescript": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}
